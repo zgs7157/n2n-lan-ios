@@ -33,6 +33,15 @@ struct ContentView: View {
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("n2n LAN 互传")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        RoomProxyView()
+                    } label: {
+                        Label("房间代理", systemImage: "network")
+                    }
+                }
+            }
             .alert(item: $room.incoming) { req in
                 Alert(
                     title: Text("\(req.from) 想发一个文件"),

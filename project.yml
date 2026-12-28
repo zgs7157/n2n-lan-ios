@@ -6,8 +6,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
     SWIFT_VERSION: "5.9"
 targets:
   N2NLanShare:
@@ -22,10 +22,22 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         ENABLE_BITCODE: NO
+        SWIFT_OBJC_BRIDGING_HEADER: "Sources/App/BridgingHeader.h"
+        # 引擎 + lwIP 是 C 代码：上游本身 +lwIP 大量告警，这里统一静默，
+        # 只保留我们自己 ios/ 目录下的编译错误（错误级别的诊断不受 -w 影响）。
+        OTHER_CFLAGS: "-w -DHAVE_CONFIG_H"
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/Engine/n2n/include"
+          - "$(SRCROOT)/Sources/Engine/n2n/src"
+          - "$(SRCROOT)/Sources/Engine/lwip/src/include"
+          - "$(SRCROOT)/Sources/Engine/lwip/port/unix/include"
+          - "$(SRCROOT)/Sources/Engine/ios"
+        CLANG_ENABLE_MODULES: NO
+        GCC_C_LANGUAGE_STANDARD: gnu11
     info:
       path: Support/Info.plist
       properties:
-        CFBundleDisplayName: "n2n LAN 互传"
+        CFBundleDisplayName: "n2n LAN"
         CFBundleName: N2NLanShare
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -40,6 +52,6 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSLocalNetworkUsageDescription: "需要访问本地网络，才能在同一个房间里发现附近的电脑和手机并互传文件。"
+        NSLocalNetworkUsageDescription: "需要访问本地网络，才能在同一个房间里发现附近的电脑和手机、互传文件并建立房间连接。"
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
