@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>n2n LAN 互传 · iOS 免 root 版</title>
+<title>n2n LAN · iOS 免 root 版</title>
 <style>
   :root{
     --bg:#0b0d12; --card:#12151d; --line:#232937; --text:#eef1f7; --sub:#98a2b6; --accent:#59c4ff; --green:#37d98a;
@@ -30,9 +30,11 @@
   table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
   th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
   th{color:var(--sub);font-weight:600}
-  .ok{color:var(--green)} .no{color:#ff7b7b}
+  .ok{color:var(--green)} .no{color:#ff7b7b} .mid{color:#ffc46b}
   ol.steps{padding-left:20px;color:#cfd6e4}
   ol.steps li{margin-bottom:8px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.5px;color:var(--accent);border:1px solid #26405a;
+       background:#101b28;border-radius:999px;padding:2px 10px;margin-bottom:10px}
   footer{margin-top:56px;color:#6d7788;font-size:13px;border-top:1px solid var(--line);padding-top:18px}
   a{color:var(--accent)}
 </style>
@@ -41,35 +43,58 @@
 <div class="wrap">
   <header>
     <div class="logo">n2n</div>
-    <h1>n2n LAN 互传 · iOS 免 root 版<small>ROOM CODE · LAN DISCOVERY · AES-GCM</small></h1>
+    <h1>n2n LAN · iOS 免 root 版<small>ROOM CODE · N2N V3 + LWIP · LOCAL SOCKS5</small></h1>
   </header>
 
   <div class="card">
-    <p><b>同一串 8 位房间码，同一个局域网，就能传文件。</b>这一版有意不用 NetworkExtension：iOS 的 VPN 隧道必须付费开发者账号签名，而本版本只在本 App 内互传，用 UDP 广播发现 + TCP 传输，免费 Apple ID 侧载就能正常跑。</p>
+    <p><b>一串 8 位房间码，两台设备进同一个房间。</b>iOS 上不用 NetworkExtension（系统级 VPN 隧道要付费开发者账号签名），这一版用 <b>n2n v3 引擎 + 用户态 TCP/IP 协议栈 + App 内 SOCKS5 代理</b>实现同样的房间互通：接进房间后，把支持代理的 App / 浏览器指向 <code>127.0.0.1:1080</code> 就能访问房间里的 <code>10.x.0.0/24</code> 网段。免费 Apple ID 侧载即可跑。</p>
     <div class="row">
       <a class="btn" id="dl" href="https://github.com/zgs7157/n2n-lan-ios/releases">下载未签名 ipa <small>Releases</small></a>
       <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios">源码仓库</a>
-      <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.0.0/N2NLanShare-unsigned.ipa">直链</a>
+      <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.1.0/N2NLanShare-unsigned.ipa">直链 v1.1.0</a>
     </div>
     <p style="margin-top:14px;font-size:13.5px;color:var(--sub)">未签名包需要用 SideStore / AltStore / Sideloadly 用自己的 Apple ID 重签（7 天有效期），首次启动请允许「本地网络」。</p>
   </div>
 
-  <h2>和完整 VPN 版的区别</h2>
+  <h2>两个能力</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">互传</span>
+      <p><b>App 内直传文件。</b>同房间码 + 同局域网时用 UDP 广播互相发现，TCP 传文件，X25519 + AES-GCM 加密，不经过任何中继。</p>
+    </div>
+    <div class="card">
+      <span class="tag">房间代理</span>
+      <p><b>真正接入房间。</b>经超级节点（可打洞 / 中继）与电脑端、安卓端同房间，拿到 <code>10.x.0.2~253</code> 的虚拟 IP，并在本机开 SOCKS5 端口供其他 App 使用。</p>
+    </div>
+  </div>
+
+  <h2>和系统级 VPN 版（需付费账号）的区别</h2>
   <div class="card">
     <table>
-      <tr><th></th><th>本版本（应用内互传）</th><th>完整 VPN 版</th></tr>
-      <tr><td>手机上其他 App 能否访问 10.x 网段</td><td class="no">不能</td><td class="ok">可以</td></tr>
+      <tr><th></th><th>本版本（房间代理）</th><th>系统级 VPN 版</th></tr>
+      <tr><td>其他 App 能否访问 10.x 网段</td><td class="mid">可以（需手动设置 SOCKS5 代理）</td><td class="ok">自动全部走隧道</td></tr>
       <tr><td>需要 NetworkExtension</td><td class="ok">不需要</td><td class="no">必须</td></tr>
       <tr><td>免费 Apple ID 侧载</td><td class="ok">可用</td><td class="no">签名失败</td></tr>
-      <tr><td>跨网络（流量 ↔ 家宽）</td><td class="no">仅同局域网</td><td class="ok">打洞 / 中继</td></tr>
+      <tr><td>跨网络（流量 ↔ 家宽）</td><td class="ok">打洞 / 中继</td><td class="ok">打洞 / 中继</td></tr>
+      <tr><td>切到后台是否保持连接</td><td class="no">会被系统挂起</td><td class="ok">可常驻</td></tr>
     </table>
   </div>
 
-  <h2>电脑端配套</h2>
+  <h2>房间代理怎么用</h2>
   <div class="card">
-    <p>仓库自带 Windows 端 <code>companion/windows/n2n_share.py</code>，同一套协议：</p>
-    <p><code>pip install cryptography</code> → <code>python companion\windows\n2n_share.py</code></p>
-    <p>填同一个房间码，两端互相出现在「附近设备」里，选文件就能发。接收目录默认 <code>%USERPROFILE%\Downloads\n2n-share</code>。</p>
+    <ol class="steps">
+      <li>App 首页右上角进入「房间代理」，填入 8 位房间码（会实时显示派生的 community / 网段 / 虚拟 IP）</li>
+      <li>超级节点默认用内置公共节点，也可自己填 <code>host:port,host2:port2</code></li>
+      <li>点「连接房间」，日志出现 <code>engine up</code> 后即已进入房间</li>
+      <li>点「复制代理地址」拿到 <code>127.0.0.1:1080</code>，在支持 SOCKS5 的 App 或浏览器里填上</li>
+      <li>访问房间内设备直接用 IP 即可，例如 <code>http://10.174.0.1:8080</code></li>
+    </ol>
+    <p style="font-size:13.5px;color:var(--sub);margin-top:10px">限制：房间内没有 DNS 与网关，所以代理只接受 <code>IP:端口</code> 目标，域名会被拒绝（SOCKS5 回 0x08）；UDP ASSOCIATE 不支持。</p>
+  </div>
+
+  <h2>电脑端 / 安卓端配套</h2>
+  <div class="card">
+    <p>和 n2n LAN 电脑端、安卓端共用同一套 8 位房间码派生规则：<code>community=room-xxxx-yyyy</code>、<code>10.2~251.0/24</code>、<code>key=sha256("n2n-lan|CODE")[:16]</code>，房主拿 <code>.1</code>，访客按机器标识散列到 <code>.2~.253</code>。</p>
   </div>
 
   <h2>装到 iPhone 上</h2>
@@ -78,13 +103,14 @@
       <li>下载 <code>N2NLanShare-unsigned.ipa</code></li>
       <li>用 SideStore / AltStore / Sideloadly 登录自己的免费 Apple ID 重签并安装</li>
       <li>打开 App → 允许「本地网络」→ 填房间码 → 开启房间</li>
-      <li>电脑端用同一个房间码开启，即可互相发现并传文件</li>
+      <li>需要进别人的房间时，改用「房间代理」并设置 SOCKS5 代理</li>
     </ol>
   </div>
 
-  <h2>加密方式</h2>
+  <h2>加密与实现</h2>
   <div class="card">
-    <p>X25519 临时密钥协商 → HKDF-SHA256（盐 = SHA256(房间码)｜发起方 nonce｜响应方 nonce，info = <code>N2NLAN-SHARE-V1</code>）→ AES-GCM 分片加密，每条帧带独立 12 字节 nonce。广播里只出现房间码的 4 字节指纹，不发房间码明文。</p>
+    <p>房间流量走 n2n v3 引擎自带的 AES 加密与头部校验；互传走 X25519 临时密钥协商 → HKDF-SHA256（盐 = SHA256(房间码)｜发起方 nonce｜响应方 nonce，info = <code>N2NLAN-SHARE-V1</code>）→ AES-GCM 分片加密。</p>
+    <p>房间代理栈：n2n 引擎只依赖 <code>tuntap_open/read/write/close</code> 四个符号，这一版用 socketpair 唤醒 + 帧队列做后端（无 tun 设备），再把 IP 包交给 lwIP 2.2 用户态协议栈，SOCKS5 的每条 CONNECT 用 lwIP 的 <code>netconn</code> 连目标 IP，双向泵数据。</p>
   </div>
 
   <footer>

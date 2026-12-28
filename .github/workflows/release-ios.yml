@@ -48,11 +48,13 @@ jobs:
             1. 下载 `N2NLanShare-unsigned.ipa`（**未签名**）
             2. 用 SideStore / AltStore / Sideloadly 登录自己的免费 Apple ID 重签并安装
             3. 打开 App，允许「本地网络」，填 8 位房间码 → 开启房间
-            4. Windows 端跑 `companion/windows/n2n_share.py`，填同一个房间码即可互传
+            4. 需要接入别人的 10.x 房间时，进「房间代理」并给自己的 App 设置 SOCKS5 代理
 
             ## 更新日志
-            - 新增：8 位房间码配对、局域网广播自动发现（免组播 entitlement）
-            - 新增：X25519 + HKDF-SHA256 + AES-GCM 端到端加密传文件
-            - 新增：48 KB 分片、实时进度、接收前确认、文件落到「文件」App 可见目录
-            - 新增：Windows 配套端与协议自测脚本
+            - 新增：房间代理——n2n v3 引擎 + lwIP 2.2 用户态协议栈，免 NetworkExtension 接入同一 8 位房间码网络
+            - 新增：App 内本地 SOCKS5 代理端口（默认 127.0.0.1:1080），其他 App 可通过代理访问房间 10.x 网段
+            - 新增：内置 6 个公共超级节点，支持打洞 / 中继，跨网络也能进同一房间
+            - 新增：房间码派生面板，实时显示 community / 网段 / 本机虚拟 IP / AES key
+            - 新增：引擎日志面板与一键复制代理地址
+            - 新增：socketpair 唤醒 + 帧队列的 iOS tuntap 后端（无 tun 设备也能驱动 n2n 引擎）
             - 修复了一些已知问题
