@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>n2n LAN 互传 · iOS 免 root 版</title>
+<style>
+  :root{
+    --bg:#0b0d12; --card:#12151d; --line:#232937; --text:#eef1f7; --sub:#98a2b6; --accent:#59c4ff; --green:#37d98a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#142033 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--text);
+       font:16px/1.7 "Segoe UI","PingFang SC","Microsoft Yahei",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto;padding:56px 22px 80px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:38px}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,#59c4ff,#2b6cff);display:grid;place-items:center;
+        font-weight:800;color:#06121b;font-size:19px;letter-spacing:-1px}
+  h1{font-size:30px;margin:0;letter-spacing:-.5px}
+  h1 small{display:block;font-size:13px;color:var(--sub);font-weight:400;letter-spacing:1px;margin-top:2px}
+  h2{font-size:19px;margin:44px 0 14px}
+  p{margin:0 0 12px;color:#cfd6e4}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#06121b;font-weight:700;
+       text-decoration:none;padding:12px 20px;border-radius:12px}
+  .btn.ghost{background:#1a2030;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn small{font-weight:500;opacity:.75}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  code{font-family:ui-monospace,Consolas,monospace;background:#0f1420;border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600}
+  .ok{color:var(--green)} .no{color:#ff7b7b}
+  ol.steps{padding-left:20px;color:#cfd6e4}
+  ol.steps li{margin-bottom:8px}
+  footer{margin-top:56px;color:#6d7788;font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">n2n</div>
+    <h1>n2n LAN 互传 · iOS 免 root 版<small>ROOM CODE · LAN DISCOVERY · AES-GCM</small></h1>
+  </header>
+
+  <div class="card">
+    <p><b>同一串 8 位房间码，同一个局域网，就能传文件。</b>这一版有意不用 NetworkExtension：iOS 的 VPN 隧道必须付费开发者账号签名，而本版本只在本 App 内互传，用 UDP 广播发现 + TCP 传输，免费 Apple ID 侧载就能正常跑。</p>
+    <div class="row">
+      <a class="btn" id="dl" href="https://github.com/zgs7157/n2n-lan-ios/releases">下载未签名 ipa <small>Releases</small></a>
+      <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios">源码仓库</a>
+      <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.0.0/N2NLanShare-unsigned.ipa">直链</a>
+    </div>
+    <p style="margin-top:14px;font-size:13.5px;color:var(--sub)">未签名包需要用 SideStore / AltStore / Sideloadly 用自己的 Apple ID 重签（7 天有效期），首次启动请允许「本地网络」。</p>
+  </div>
+
+  <h2>和完整 VPN 版的区别</h2>
+  <div class="card">
+    <table>
+      <tr><th></th><th>本版本（应用内互传）</th><th>完整 VPN 版</th></tr>
+      <tr><td>手机上其他 App 能否访问 10.x 网段</td><td class="no">不能</td><td class="ok">可以</td></tr>
+      <tr><td>需要 NetworkExtension</td><td class="ok">不需要</td><td class="no">必须</td></tr>
+      <tr><td>免费 Apple ID 侧载</td><td class="ok">可用</td><td class="no">签名失败</td></tr>
+      <tr><td>跨网络（流量 ↔ 家宽）</td><td class="no">仅同局域网</td><td class="ok">打洞 / 中继</td></tr>
+    </table>
+  </div>
+
+  <h2>电脑端配套</h2>
+  <div class="card">
+    <p>仓库自带 Windows 端 <code>companion/windows/n2n_share.py</code>，同一套协议：</p>
+    <p><code>pip install cryptography</code> → <code>python companion\windows\n2n_share.py</code></p>
+    <p>填同一个房间码，两端互相出现在「附近设备」里，选文件就能发。接收目录默认 <code>%USERPROFILE%\Downloads\n2n-share</code>。</p>
+  </div>
+
+  <h2>装到 iPhone 上</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>下载 <code>N2NLanShare-unsigned.ipa</code></li>
+      <li>用 SideStore / AltStore / Sideloadly 登录自己的免费 Apple ID 重签并安装</li>
+      <li>打开 App → 允许「本地网络」→ 填房间码 → 开启房间</li>
+      <li>电脑端用同一个房间码开启，即可互相发现并传文件</li>
+    </ol>
+  </div>
+
+  <h2>加密方式</h2>
+  <div class="card">
+    <p>X25519 临时密钥协商 → HKDF-SHA256（盐 = SHA256(房间码)｜发起方 nonce｜响应方 nonce，info = <code>N2NLAN-SHARE-V1</code>）→ AES-GCM 分片加密，每条帧带独立 12 字节 nonce。广播里只出现房间码的 4 字节指纹，不发房间码明文。</p>
+  </div>
+
+  <footer>
+    GPL-3.0 · <a href="https://github.com/zgs7157/n2n-lan-ios">zgs7157/n2n-lan-ios</a> · 与 n2n LAN 电脑端 / 安卓端同属一套产品线
+  </footer>
+</div>
+</body>
+</html>

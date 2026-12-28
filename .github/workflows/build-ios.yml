@@ -3,6 +3,10 @@ name: build-ios
 on:
   push:
     branches: [main]
+    paths:
+      - 'Sources/**'
+      - 'project.yml'
+      - '.github/workflows/build-ios.yml'
     tags: ['v*']
   workflow_dispatch:
 
