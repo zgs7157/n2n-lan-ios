@@ -1,0 +1,58 @@
+name: release-ios
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 编译（不签名）
+        run: |
+          xcodebuild -project N2NLanShare.xcodeproj \
+            -scheme N2NLanShare \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 打包未签名 ipa
+        run: |
+          APP="build/Build/Products/Release-iphoneos/N2NLanShare.app"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry N2NLanShare-unsigned.ipa Payload
+          ls -la N2NLanShare-unsigned.ipa
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/N2NLanShare-unsigned.ipa
+          body: |
+            ## 安装说明
+            1. 下载 `N2NLanShare-unsigned.ipa`（**未签名**）
+            2. 用 SideStore / AltStore / Sideloadly 登录自己的免费 Apple ID 重签并安装
+            3. 打开 App，允许「本地网络」，填 8 位房间码 → 开启房间
+            4. Windows 端跑 `companion/windows/n2n_share.py`，填同一个房间码即可互传
+
+            ## 更新日志
+            - 新增：8 位房间码配对、局域网广播自动发现（免组播 entitlement）
+            - 新增：X25519 + HKDF-SHA256 + AES-GCM 端到端加密传文件
+            - 新增：48 KB 分片、实时进度、接收前确认、文件落到「文件」App 可见目录
+            - 新增：Windows 配套端与协议自测脚本
+            - 修复了一些已知问题
