@@ -994,6 +994,7 @@ BOOL WINAPI term_handler(DWORD sig)
 /* *************************************************** */
 
 /** Entry point to program from kernel. */
+#ifndef N2NLAN_IOS_EMBED  /* iOS 以嵌入式库方式链接，CLI main 需排除 */
 int main (int argc, char* argv[]) {
 
     int rc;
@@ -1369,3 +1370,5 @@ int main (int argc, char* argv[]) {
 }
 
 /* ************************************** */
+
+#endif /* N2NLAN_IOS_EMBED */

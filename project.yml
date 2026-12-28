@@ -25,7 +25,7 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: "Sources/App/BridgingHeader.h"
         # 引擎 + lwIP 是 C 代码：上游本身 +lwIP 大量告警，这里统一静默，
         # 只保留我们自己 ios/ 目录下的编译错误（错误级别的诊断不受 -w 影响）。
-        OTHER_CFLAGS: "-w -DHAVE_CONFIG_H"
+        OTHER_CFLAGS: "-w -DHAVE_CONFIG_H -DN2NLAN_IOS_EMBED"
         HEADER_SEARCH_PATHS:
           - "$(SRCROOT)/Sources/Engine/n2n/include"
           - "$(SRCROOT)/Sources/Engine/n2n/src"
