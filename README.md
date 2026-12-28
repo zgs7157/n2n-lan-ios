@@ -65,3 +65,8 @@ xcodebuild -project N2NLanShare.xcodeproj -scheme N2NLanShare \
 ## 许可证
 
 GPL-3.0，与 n2n-lan 其它端保持一致。
+
+## 下载
+
+- 未签名 ipa：[Releases v1.0.0](https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.0.0/N2NLanShare-unsigned.ipa)
+- 官网（Cloudflare Pages）：<https://n2n-lan-ios.pages.dev/>

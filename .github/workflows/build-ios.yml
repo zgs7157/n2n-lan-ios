@@ -7,7 +7,6 @@ on:
       - 'Sources/**'
       - 'project.yml'
       - '.github/workflows/build-ios.yml'
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
