@@ -1,0 +1,59 @@
+name: build-ios
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 编译（不签名）
+        run: |
+          xcodebuild -project N2NLanShare.xcodeproj \
+            -scheme N2NLanShare \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 打包未签名 ipa
+        run: |
+          APP="build/Build/Products/Release-iphoneos/N2NLanShare.app"
+          ls -la "$APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry N2NLanShare-unsigned.ipa Payload
+          ls -la N2NLanShare-unsigned.ipa
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: n2n-lan-ios-unsigned
+          path: out/N2NLanShare-unsigned.ipa
+
+      - name: 发布 Release（打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/N2NLanShare-unsigned.ipa
+          body: |
+            ## 说明
+            - 这是**未签名**的 iOS 包，需要自己用免费 Apple ID 侧载（SideStore / AltStore / Sideloadly）。
+            - 本版本只做「同一局域网内、同一房间里的文件互传」，不使用 NetworkExtension，所以免费账号签名后也能正常运行。
+            - 与电脑端配套程序 `companion/windows/n2n_share.py` 协议互通（房间码、加密方式一致）。
