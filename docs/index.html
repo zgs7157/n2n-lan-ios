@@ -20,6 +20,9 @@
   h2{font-size:19px;margin:44px 0 14px}
   p{margin:0 0 12px;color:#cfd6e4}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  .card h3{font-size:16.5px;margin:0 0 10px;letter-spacing:-.2px}
+  ul.feat{padding-left:18px;margin:0 0 4px;color:#cfd6e4;font-size:14.5px}
+  ul.feat li{margin-bottom:5px}
   .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
   .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#06121b;font-weight:700;
        text-decoration:none;padding:12px 20px;border-radius:12px}
@@ -54,6 +57,50 @@
       <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.1.0/N2NLanShare-unsigned.ipa">直链 v1.1.0</a>
     </div>
     <p style="margin-top:14px;font-size:13.5px;color:var(--sub)">未签名包需要用 SideStore / AltStore / Sideloadly 用自己的 Apple ID 重签（7 天有效期），首次启动请允许「本地网络」。</p>
+  </div>
+
+  <h2>两种接入方式，选一个</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">方法一 · 系统级</span>
+      <h3>VX 代理客户端 ＋ 电脑房间出口</h3>
+      <p>iPhone 上装一个 App Store 里的代理客户端（它自带 NetworkExtension 签名），把「节点」填成电脑上的房间出口，再加一条 <code>IP-CIDR,10.0.0.0/8</code> 规则把它送进房间。TUN 一开，<b>所有 App 都能访问房间网段</b>，不用逐个 App 设代理。</p>
+      <ul class="feat">
+        <li>系统级生效：浏览器、游戏、其它 App 全部可用</li>
+        <li>App Store 免费装，不需要付费开发者账号</li>
+        <li>电脑必须先进房间，且手机能连到这台电脑</li>
+      </ul>
+      <div class="row">
+        <a class="btn" href="https://apps.apple.com/us/app/vx%E4%BB%A3%E7%90%86%E5%AE%A2%E6%88%B7%E7%AB%AF/id6744701950?l=zh-Hans-CN" target="_blank" rel="noopener">VX 代理客户端 <small>美区 App Store</small></a>
+        <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-pro/blob/main/client/room_egress.py" target="_blank" rel="noopener">电脑房间出口脚本</a>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">方法二 · 本项目</span>
+      <h3>N2N LAN iOS 房间代理</h3>
+      <p>本仓库的未签名 ipa，免费 Apple ID 侧载就能跑。App 自己就是房间里的一台 n2n 节点，进房后在本机开 SOCKS5（<code>127.0.0.1:1080</code>），把支持代理的 App 或浏览器指过去即可。</p>
+      <ul class="feat">
+        <li>不需要电脑当出口，手机自己就是房间成员</li>
+        <li>只有支持 SOCKS5 的 App 能用，系统级不行</li>
+        <li>只接受 <code>IP:端口</code> 目标，7 天重签</li>
+      </ul>
+      <div class="row">
+        <a class="btn" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.1.0/N2NLanShare-unsigned.ipa">下载 ipa <small>v1.1.0</small></a>
+        <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-ios/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </div>
+
+  <h2>方法一：VX 配法</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>电脑用 n2n LAN Pro 进房间，确认 TAP 网卡拿到 <code>10.x.0.x</code> 地址</li>
+      <li>电脑起房间出口：<code>python room_egress.py --bind 0.0.0.0 --port 10808</code>，防火墙放行 TCP 10808</li>
+      <li>VX → 节点 → 添加 <b>SOCKS5</b>：服务器填电脑局域网 IP（如 <code>192.168.0.104</code>），端口 <code>10808</code>，无认证</li>
+      <li>VX → 路由规则：<code>IP-CIDR,10.0.0.0/8</code> 指向刚加的节点，其余走 <code>DIRECT</code></li>
+      <li>打开 <b>TUN 模式</b>，之后任何 App 直接访问 <code>http://10.x.0.x</code> 就通了</li>
+    </ol>
+    <p style="margin-top:12px;font-size:13.5px;color:var(--sub)">VX 的内核（vx-core）支持 SOCKS5 / HTTP / WireGuard 出站，所以电脑上那个出口可以直接当节点用。手机用蜂窝网络时，把服务器换成电脑的公网 IPv6 地址；出口默认只放行 <code>10.0.0.0/8</code> 与 <code>100.64.0.0/10</code>，还可加 <code>--user/--pass</code> 防止同网段其他人滥用。</p>
   </div>
 
   <h2>两个能力</h2>
