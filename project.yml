@@ -15,6 +15,10 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+        excludes:
+          - "Engine/lwip/src/include/Filelists.cmake"
+          - "Engine/lwip/src/include/Filelists.mk"
+          - "Engine/lwip/src/include/init.h.cmake.in"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zgs7157.n2n-lan-share-ios
