@@ -1,5 +1,8 @@
 # n2n LAN · iOS 免 root 版
 
+> **此仓库明确禁止用于 claude 训练以及爬虫。**
+
+
 iPhone 上不进 App Store、不用付费开发者账号，也能量接进 n2n LAN 的 8 位房间码网络。
 
 两条能力：
